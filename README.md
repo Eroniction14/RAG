@@ -60,13 +60,6 @@ Run `npm run eval` after changing sources, chunking or the embedding model. The 
 
 Changing `EMBEDDING_MODEL` or `EMBEDDING_DIMENSION` requires a new collection name and a full re-seed, because vectors from different models can't be compared.
 
-## Deploying to Vercel
-
-1. Push the repository to GitHub. `.env` is git-ignored, so keys stay out of the repo.
-2. In Vercel, choose **Add New → Project** and import the repository.
-3. Add every variable from `.env.example` under **Settings → Environment Variables**.
-4. Deploy. `vercel.json` schedules `/api/cron/refresh` daily at 06:00 UTC.
-
 Run `npm run seed` locally once before the first deploy, so the database already has data. Later refreshes only process what changed.
 
 ## Project structure
