@@ -1,12 +1,13 @@
-const Bubble = (message) => {
-    const {content, role} = message
-    return (
-        <div className={'${role} bubble'}>
-            {content}
+import ReactMarkdown from "react-markdown";
+import type { ChatMessage } from "@/lib/types";
 
-        </div>
-    )
-
+export default function Bubble({ message }: { message: ChatMessage }) {
+  if (message.role === "user") {
+    return <div className="bubble user">{message.content}</div>;
+  }
+  return (
+    <div className="bubble assistant">
+      <ReactMarkdown>{message.content}</ReactMarkdown>
+    </div>
+  );
 }
- 
-export default Bubble

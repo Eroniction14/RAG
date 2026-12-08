@@ -1,0 +1,30 @@
+[
+  {
+    "question": "What is the Formula One governing body called?",
+    "expectKeyword": "FIA"
+  },
+  {
+    "question": "What does DRS stand for in Formula One?",
+    "expectKeyword": "Drag Reduction System"
+  },
+  {
+    "question": "Who owns the commercial rights to Formula One?",
+    "expectKeyword": "Liberty"
+  },
+  {
+    "question": "What is the Formula One World Drivers' Championship?",
+    "expectKeyword": "Drivers"
+  },
+  {
+    "question": "How many cars does each team have to run in a Grand Prix?",
+    "expectKeyword": "two cars"
+  },
+  {
+    "question": "What licence does a driver need to race in Formula One?",
+    "expectKeyword": "Super Licence"
+  },
+  {
+    "question": "What is a Virtual Safety Car?",
+    "expectKeyword": "Virtual Safety Car"
+  }
+]

@@ -1,42 +1,93 @@
-# Creative Project – OpenSesame Internship Application  
-**Eroniction Presley**
+# F1GPT
 
----
+A Formula 1 chatbot built with retrieval-augmented generation (RAG). Ask about drivers, teams, rules and results, and it answers from up-to-date Wikipedia and news pages rather than only the model's training data. It runs entirely on free tiers.
 
-## 🧭 1. How I see OpenSesame fitting into my career journey
+## How it works
 
-My long-term goal is to become a full-stack and cloud-native engineer who builds scalable, AI-enhanced applications that create real impact for users. OpenSesame’s mission to transform workforce development through intelligent learning technology aligns directly with that vision.
+1. **Ingestion.** `npm run seed` fetches each page in `lib/sources.ts`, strips navigation boxes, references and other boilerplate, and splits the text into ~1,000-character chunks. Each chunk is prefixed with its page title (so a chunk from the 2026 season page says "2026") and embedded.
+2. **Incremental refresh.** Unchanged pages are skipped, and on changed pages only the edited chunks are re-embedded. Stored vectors are reused for the rest, so a refresh usually costs a few dozen embeddings instead of hundreds.
+3. **Retrieval.** For each question, follow-ups like "what team does he drive for?" are first rewritten into a standalone query. The query is embedded and the 10 closest chunks are pulled from the vector database.
+4. **Answering.** The model gets those chunks and today's date, answers from them, says which season a "current" answer comes from, and flags when it has to fall back on its own knowledge. The answer streams to the browser.
 
-I have built several end-to-end platforms—including a full-stack AI Image Generator, an F1 RAG Chatbot using AWS Bedrock and vector databases, and a real-time Academic Hub collaboration system. OpenSesame’s work with TypeScript, React, AWS, automation, and AI-powered improvements connects naturally with the technologies and challenges I enjoy solving.
+## Stack
 
-OpenSesame provides the perfect environment for me to deepen my engineering foundation through pair programming, learning XP practices, and contributing to meaningful features used by organizations around the world. It fits exactly where I want my career to grow: modern engineering, cloud scale, and AI-driven solutions.
+| Part | Service | Free tier |
+| --- | --- | --- |
+| App and hosting | Next.js 15 on [Vercel](https://vercel.com) Hobby | Free for personal projects, including one cron job run per day |
+| Vector database | [DataStax Astra DB](https://astra.datastax.com) | Monthly free credits. The database is suspended if they run out. |
+| Embeddings | [Jina AI](https://jina.ai) `jina-embeddings-v5-text-small` | 10 million free tokens per API key (one-time). Models are licensed for non-commercial use. |
+| Chat model | [Google Gemini](https://aistudio.google.com/apikey) `gemini-3.5-flash-lite` | Free tier with per-minute and per-day limits. Free-tier prompts may be used by Google to improve its products outside the EU, UK and Switzerland. |
 
----
+Chat and embeddings both use OpenAI-compatible APIs, so either can be swapped for another provider by changing environment variables. Free-tier limits change often, so check each provider's current terms.
 
-## 💡 2. What strengths and skills I bring to OpenSesame
+## Running locally
 
-**Full-stack engineering experience:**  
-I’ve built production-style systems using React, Next.js, TypeScript, Node.js/Express, PostgreSQL, MongoDB Atlas, and AWS services — which closely match OpenSesame’s stack.
+Requirements: Node.js 20+, plus accounts with Astra DB, Jina AI and Google AI Studio.
 
-**Cloud & DevOps exposure:**  
-At Capgemini, I automated workflows, integrated platforms via REST/SOAP APIs, and improved system reliability, which strengthened my debugging, testing, and maintainability focus.
+```bash
+npm install
+cp .env.example .env    # fill in your keys
+npm run seed            # load the data (a few minutes the first time)
+npm run dev             # http://localhost:3000
+```
 
-**AI & ML project experience:**  
-As an ML Engineer Intern, I built multilingual NLP pipelines, evaluated Transformer models, and optimized data-driven systems. My recent AI projects with OpenAI, AWS Bedrock, embeddings, and vector search align closely with OpenSesame’s AI-forward product vision.
+## Scripts
 
-**Collaboration & communication:**  
-I’ve contributed to cross-functional teams, documented systems clearly, and delivered reliable, testable code — ideal for Extreme Programming and pair programming environments.
+| Command | What it does |
+| --- | --- |
+| `npm run seed` | Ingests all sources. Safe to re-run: unchanged content isn't re-embedded. |
+| `npm run eval` | Checks that retrieval finds the expected fact for each question in `evals/questions.json`. Fails below `EVAL_THRESHOLD` (default 0.8). |
+| `npm run dev` / `build` / `start` | Standard Next.js commands |
 
----
+Run `npm run eval` after changing sources, chunking or the embedding model. The DRS question is a known weak spot: the term barely appears in the current sources, and vector search handles short acronyms poorly.
 
-## 🤖 3. What excites me about AI and its future impact on learning & work
+## Environment variables
 
-AI is transforming learning by making training more adaptive, personalized, and accessible. It allows organizations to identify skill gaps, accelerate learning, and create multilingual and intelligently curated content at scale.
+| Variable | Purpose |
+| --- | --- |
+| `ASTRA_DB_APPLICATION_TOKEN` | Astra DB token |
+| `ASTRA_DB_API_ENDPOINT` | Astra DB API endpoint URL |
+| `ASTRA_DB_NAMESPACE` | Keyspace name, usually `default_keyspace` |
+| `ASTRA_DB_COLLECTION` | Collection name. Created automatically on the first seed. |
+| `LLM_API_KEY` | Gemini API key |
+| `LLM_BASE_URL` | Chat endpoint. Defaults to Gemini's OpenAI-compatible URL. |
+| `CHAT_MODEL` | Chat model name |
+| `EMBEDDING_API_KEY` | Jina API key |
+| `EMBEDDING_BASE_URL` | Embedding endpoint. Defaults to Jina. |
+| `EMBEDDING_MODEL` | Embedding model name |
+| `EMBEDDING_DIMENSION` | Vector size. Must match the collection. |
+| `CRON_SECRET` | Protects `/api/cron/refresh`. Vercel Cron sends it as a bearer token. |
 
-In my own projects, I’ve used AI to enhance user experience, enable smarter retrieval systems, and generate creative outputs. These experiences reinforce my belief that AI will shape the future of work by improving skill development, productivity, and accessibility for learners worldwide.
+Changing `EMBEDDING_MODEL` or `EMBEDDING_DIMENSION` requires a new collection name and a full re-seed, because vectors from different models can't be compared.
 
-I’m excited about the opportunity to contribute to OpenSesame’s AI-driven learning experiences and be part of a team building technology that helps organizations grow their people.
+## Deploying to Vercel
 
----
+1. Push the repository to GitHub. `.env` is git-ignored, so keys stay out of the repo.
+2. In Vercel, choose **Add New → Project** and import the repository.
+3. Add every variable from `.env.example` under **Settings → Environment Variables**.
+4. Deploy. `vercel.json` schedules `/api/cron/refresh` daily at 06:00 UTC.
 
-### Thank you for reviewing my Creative Project!
+Run `npm run seed` locally once before the first deploy, so the database already has data. Later refreshes only process what changed.
+
+## Project structure
+
+```
+app/
+  page.tsx              Chat interface
+  api/chat/route.ts     Retrieval + streamed answers, rate limited
+  api/cron/refresh/     Scheduled re-ingestion
+lib/
+  rag.ts                Embeddings, query rewriting, retrieval, prompt
+  ingest.ts             Fetching, cleaning, chunking, incremental embedding
+  sources.ts            Pages to ingest
+  config.ts             Environment and defaults
+  rateLimit.ts          Per-IP request limiter
+scripts/                Seed and evaluation scripts
+evals/questions.json    Retrieval test questions
+```
+
+## Limitations
+
+- **No authentication.** Anyone with the URL can use the chatbot and your free-tier quota. Each IP is limited to 20 questions per 10 minutes, but limits are kept in memory per server instance, so they're approximate on Vercel.
+- **Freshness depends on the refresh.** Answers are only as current as the last successful ingestion.
+- **Sources can change or block bots.** Sites that blocked scraping were removed. Check terms of use and `robots.txt` before adding new sources.

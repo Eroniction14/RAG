@@ -1,24 +1,26 @@
-import PromptSuggestionButton from "./PromptSuggestionButton"
+import PromptSuggestionButton from "./PromptSuggestionButton";
 
-const PromptSuggestionsRow = ({onPromptClick}) => {
-    const prompts =[ 
-        "who is the head for Aston Martin's F1 Academy team?",
-        "Who is the highest paid F1 driver?",
-        "Who will be the newest driver for Ferrari?",
-        "Who is the current Formula One World Driver's Champion?"
-    ]
-    return (
-        <div className="prompt-suggestion-row">
-            {prompts.map((prompt, index) => 
-            <PromptSuggestionButton 
-            key={`suggestion-${index}`}
-            text={prompt}
-            onClick={() => onPromptClick (prompt)}
-            />)}
+const PROMPTS = [
+  "Who is the team principal of Aston Martin?",
+  "Who is the highest paid F1 driver?",
+  "How does the F1 points system work?",
+  "Who is the reigning Formula One World Champion?",
+];
 
-        </div>
-    )
-
+export default function PromptSuggestionsRow({
+  onPromptClick,
+}: {
+  onPromptClick: (prompt: string) => void;
+}) {
+  return (
+    <div className="prompt-suggestion-row">
+      {PROMPTS.map((prompt) => (
+        <PromptSuggestionButton
+          key={prompt}
+          text={prompt}
+          onClick={() => onPromptClick(prompt)}
+        />
+      ))}
+    </div>
+  );
 }
- 
-export default PromptSuggestionsRow

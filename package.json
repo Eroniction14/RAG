@@ -1,26 +1,25 @@
 {
-  "name": "nextjs-f1gpt",
-  "version": "0.1.0",
+  "name": "f1gpt",
+  "version": "0.2.0",
   "private": true,
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "seed": "ts-node ./scripts/loadDb.ts",
+    "seed": "tsx scripts/loadDb.ts",
+    "eval": "tsx scripts/evaluate.ts",
     "lint": "next lint"
   },
   "dependencies": {
     "@datastax/astra-db-ts": "^1.5.0",
-    "@langchain/community": "^0.3.37",
-    "ai": "^4.2.6",
+    "cheerio": "^1.0.0",
     "dotenv": "^16.4.7",
     "langchain": "^0.3.19",
     "next": "15.2.4",
     "openai": "^4.89.1",
-    "puppeteer": "^24.4.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
-    "ts-node": "^10.9.2"
+    "react-markdown": "^9.0.1"
   },
   "devDependencies": {
     "@eslint/eslintrc": "^3",
@@ -29,6 +28,7 @@
     "@types/react-dom": "^19",
     "eslint": "^9",
     "eslint-config-next": "15.2.4",
+    "tsx": "^4.19.0",
     "typescript": "^5"
   }
 }
